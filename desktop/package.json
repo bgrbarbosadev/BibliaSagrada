@@ -1,0 +1,57 @@
+{
+  "name": "biblia-sagrada-desktop",
+  "productName": "Bíblia Sagrada",
+  "version": "1.0.0",
+  "description": "Bíblia Sagrada para Windows",
+  "author": "Bruno Gaspar Romeiro Barbosa",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "instalador": "npm --prefix ../app run build && cd ../app && node scripts/compress-dist.mjs && cd ../desktop && electron-builder --win"
+  },
+  "build": {
+    "appId": "br.com.bibliasagrada.desktop",
+    "copyright": "© 2026 Bruno Gaspar Romeiro Barbosa. Todos os direitos reservados.",
+    "files": [
+      "main.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../app/dist",
+        "to": "www"
+      }
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "executableName": "BibliaSagrada",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Bíblia Sagrada",
+      "language": "1046",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "artifactName": "BibliaSagrada-Instalador-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

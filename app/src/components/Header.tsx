@@ -19,10 +19,8 @@ interface Props {
   isDark?: boolean
   headerBg?: string
   totalVerses: number
-  freeReading: boolean
   verseFrom: number
   verseTo: number
-  onFreeReadingChange: (v: boolean) => void
   onVerseFromChange: (v: number) => void
   onVerseToChange: (v: number) => void
   onSidebarOpen?: () => void
@@ -32,8 +30,8 @@ export default function Header({
   book, chapter, version,
   isDark = false,
   headerBg = 'bg-white/90 dark:bg-stone-900/90 backdrop-blur border-stone-200 dark:border-stone-700',
-  totalVerses, freeReading, verseFrom, verseTo,
-  onFreeReadingChange, onVerseFromChange, onVerseToChange,
+  totalVerses, verseFrom, verseTo,
+  onVerseFromChange, onVerseToChange,
   onSidebarOpen,
 }: Props) {
   const bgTheme = useReaderStore(s => s.bgTheme)
@@ -53,38 +51,30 @@ export default function Header({
 
   const verseControls = (
     <>
-      <label className={`flex items-center gap-1.5 cursor-pointer select-none text-xs ${labelCls}`}>
-        <input
-          type="checkbox"
-          checked={freeReading}
-          onChange={e => onFreeReadingChange(e.target.checked)}
-          className="accent-amber-500 w-3 h-3"
-        />
-        Livre
-      </label>
-
-      <span className={`text-xs ${freeReading ? 'opacity-30' : ''} ${labelCls}`}>v.</span>
+      <span className={`text-xs ${labelCls}`}>Versículos</span>
 
       <select
         value={verseFrom}
-        disabled={freeReading || totalVerses === 0}
+        aria-label="Do versículo"
+        disabled={totalVerses === 0}
         onChange={e => onVerseFromChange(Number(e.target.value))}
         style={selectStyle}
-        className={`text-xs border rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-30 ${selectCls}`}
+        className={`text-xs border rounded-lg px-1 sm:px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-30 ${selectCls}`}
       >
         {Array.from({ length: totalVerses }, (_, i) => i + 1).map(v => (
           <option key={v} value={v} style={optionStyle}>{v}</option>
         ))}
       </select>
 
-      <span className={`text-xs ${freeReading ? 'opacity-30' : ''} ${labelCls}`}>ao</span>
+      <span className={`text-xs ${labelCls}`}>ao</span>
 
       <select
         value={verseTo}
-        disabled={freeReading || totalVerses === 0}
+        aria-label="Até o versículo"
+        disabled={totalVerses === 0}
         onChange={e => onVerseToChange(Number(e.target.value))}
         style={selectStyle}
-        className={`text-xs border rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-30 ${selectCls}`}
+        className={`text-xs border rounded-lg px-1 sm:px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-30 ${selectCls}`}
       >
         {Array.from({ length: totalVerses }, (_, i) => i + 1).map(v => (
           <option key={v} value={v} style={optionStyle}>{v}</option>
@@ -95,10 +85,10 @@ export default function Header({
 
   return (
     <header className={`sticky top-0 z-40 border-b shadow-sm transition-colors duration-500 ${headerBg}`}>
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
+      <div className="w-full px-3 sm:px-4 py-2 sm:py-3">
 
-        {/* Linha 1: Logo | Controles de nav | Botão sidebar (mobile) */}
-        <div className="flex items-center gap-2">
+        {/* Telas largas: tudo em uma linha */}
+        <div className="hidden sm:flex items-center gap-2">
 
           {/* Logo */}
           <div className="flex flex-col items-start leading-none flex-shrink-0">
@@ -111,8 +101,8 @@ export default function Header({
             <BookSelector currentBook={book} currentVersion={version} currentChapter={chapter} isDark={isDark} />
             <ChapterNav book={book} chapter={chapter} version={version} isDark={isDark} />
 
-            {/* Seleção de versículos — visível apenas em sm+ (inline) */}
-            <div className="hidden sm:flex items-center gap-1.5">
+            {/* Seleção de versículos */}
+            <div className="flex items-center gap-1.5">
               <span className={`text-xs ${labelCls} opacity-40`}>|</span>
               {verseControls}
               <span className={`text-xs ${labelCls} opacity-40`}>|</span>
@@ -121,12 +111,13 @@ export default function Header({
             <VersionSelector currentVersion={version} bookId={book.id} isDark={isDark} />
           </div>
 
-          {/* Botão abrir sidebar — apenas mobile */}
+          {/* Botão do menu (tema, música, plano e notas) */}
           {onSidebarOpen && (
             <button
               onClick={onSidebarOpen}
               title="Configurações"
-              className={`md:hidden flex-shrink-0 p-1.5 rounded-lg transition-colors ${toggleCls}`}
+              aria-label="Abrir menu"
+              className={`flex-shrink-0 p-1.5 rounded-lg transition-colors ${toggleCls}`}
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -135,9 +126,38 @@ export default function Header({
           )}
         </div>
 
-        {/* Linha 2: Seleção de versículos — apenas em telas < sm */}
-        <div className="flex sm:hidden items-center gap-2 mt-1.5 justify-center flex-wrap pb-0.5">
-          {verseControls}
+        {/* Celular, linha 1: logo | versão da Bíblia | menu */}
+        <div className="flex sm:hidden items-center gap-2">
+          {/* Logo */}
+          <div className="flex flex-col items-start leading-none flex-shrink-0">
+            <span className="font-bold text-amber-500 text-lg tracking-tight">✝ Bíblia</span>
+            <span className={`text-[10px] ${labelCls} opacity-50`}>version - {appVersion}</span>
+          </div>
+
+          <div className="flex-1 min-w-0 flex justify-center">
+            <VersionSelector currentVersion={version} bookId={book.id} isDark={isDark} />
+          </div>
+
+          {/* Botão do menu (tema, música, plano e notas) */}
+          {onSidebarOpen && (
+            <button
+              onClick={onSidebarOpen}
+              title="Configurações"
+              aria-label="Abrir menu"
+              className={`flex-shrink-0 p-1.5 rounded-lg transition-colors ${toggleCls}`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {/* Celular, linha 2: livro, capítulo e versículos */}
+        <div className="flex sm:hidden items-center justify-center flex-wrap gap-x-1.5 gap-y-1.5 mt-2">
+          <BookSelector currentBook={book} currentVersion={version} currentChapter={chapter} isDark={isDark} />
+          <ChapterNav book={book} chapter={chapter} version={version} isDark={isDark} compact />
+          <div className="flex items-center gap-1">{verseControls}</div>
         </div>
 
       </div>

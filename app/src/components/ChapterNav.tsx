@@ -14,9 +14,10 @@ interface Props {
   chapter: number
   version: string
   isDark?: boolean
+  compact?: boolean // celular: sem setas (há navegação no fim do texto) e rótulo curto
 }
 
-export default function ChapterNav({ book, chapter, version, isDark = false }: Props) {
+export default function ChapterNav({ book, chapter, version, isDark = false, compact = false }: Props) {
   const navigate = useNavigate()
   const bgTheme = useReaderStore((s) => s.bgTheme)
 
@@ -35,6 +36,7 @@ export default function ChapterNav({ book, chapter, version, isDark = false }: P
 
   return (
     <div className="flex items-center gap-3">
+      {!compact && (
       <button
         onClick={() => go(chapter - 1)}
         disabled={!hasPrev}
@@ -45,20 +47,22 @@ export default function ChapterNav({ book, chapter, version, isDark = false }: P
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
       </button>
+      )}
 
       <select
         value={chapter}
         onChange={(e) => go(Number(e.target.value))}
         style={selectBg ? { backgroundColor: selectBg } : undefined}
-        className={`text-sm border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer ${selectCls}`}
+        className={`text-sm border rounded-lg ${compact ? 'px-0.5' : 'px-2'} py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer ${selectCls}`}
       >
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map((c) => (
           <option key={c} value={c} style={selectBg ? { backgroundColor: selectBg } : undefined}>
-            Capítulo {c}
+            {compact ? 'Cap.' : 'Capítulo'} {c}
           </option>
         ))}
       </select>
 
+      {!compact && (
       <button
         onClick={() => go(chapter + 1)}
         disabled={!hasNext}
@@ -69,6 +73,7 @@ export default function ChapterNav({ book, chapter, version, isDark = false }: P
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
       </button>
+      )}
     </div>
   )
 }

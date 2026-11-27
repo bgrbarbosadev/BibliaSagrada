@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { DEFAULT_MARK_COLOR } from '../data/markColors'
+import { subtractPieces, type Highlight, type Piece } from '../data/highlights'
+import type { VoiceGender } from '../native/voiceGender'
 
 type Theme = 'light' | 'dark'
 
@@ -11,28 +14,52 @@ export type BgThemeId = 'default' | 'parchment' | 'forest' | 'night'
 export type ReadingPlanId = 'free' | 'gospels' | 'psalms' | 'new-testament' | 'full-bible'
 export type MusicTrackId = 'fundo1' | 'fundo2' | 'fundo3' | 'fundo4'
 
+export interface Note {
+  id: string
+  version: string
+  bookId: string
+  chapter: number
+  verses: number[]
+  excerpt?: string // trecho grifado a que a nota se refere
+  text: string
+  createdAt: number
+}
+
 interface ReaderStore {
   theme: Theme
   isCompareMode: boolean
   compareVersions: string[]
   fontSize: number
+  voiceGender: VoiceGender
   bgTheme: BgThemeId
   readingPlan: ReadingPlanId
   musicTrack: MusicTrackId | null
   musicVolume: number
   readPages: string[]
   markedVerses: string[]
+  markColors: Record<string, string>
+  highlights: Highlight[]
+  penColor: string // fundo aplicado ao marcar
+  setPenColor: (color: string) => void
+  // color null apaga os grifos do trecho
+  applyHighlight: (version: string, bookId: string, chapter: number, pieces: Piece[], color: string | null) => void
+  notes: Note[]
+  addNote: (note: Omit<Note, 'id' | 'createdAt'>) => void
+  updateNote: (id: string, text: string) => void
+  removeNote: (id: string) => void
   toggleTheme: () => void
   toggleCompareMode: () => void
   setCompareVersions: (versions: string[]) => void
   increaseFontSize: () => void
   decreaseFontSize: () => void
   setBgTheme: (id: BgThemeId) => void
+  setVoiceGender: (gender: VoiceGender) => void
   setReadingPlan: (id: ReadingPlanId) => void
   setMusicTrack: (id: MusicTrackId | null) => void
   setMusicVolume: (v: number) => void
   toggleReadPage: (bookId: string, chapter: number) => void
-  toggleMarkedVerse: (bookId: string, chapter: number, verse: string) => void
+  // color null remove a marcação
+  setMarkedVerses: (bookId: string, chapter: number, verses: number[], color: string | null) => void
 }
 
 function applyTheme(theme: Theme) {
@@ -65,6 +92,7 @@ export const useReaderStore = create<ReaderStore>()(
       isCompareMode: false,
       compareVersions: [],
       fontSize: 18,
+      voiceGender: 'female',
       bgTheme: 'default',
       readingPlan: 'free',
       musicTrack: null,
@@ -72,7 +100,35 @@ export const useReaderStore = create<ReaderStore>()(
 
       readPages: [],
       markedVerses: [],
+      markColors: {},
+      highlights: [],
+      penColor: DEFAULT_MARK_COLOR,
+      setPenColor: (penColor) => set({ penColor }),
 
+      applyHighlight: (version, bookId, chapter, pieces, color) =>
+        set((state) => {
+          const rest = subtractPieces(state.highlights, version, bookId, chapter, pieces)
+          if (!color) return { highlights: rest }
+          const added = pieces.map(p => ({ ...p, version, bookId, chapter, color }))
+          return { highlights: [...rest, ...added] }
+        }),
+      notes: [],
+
+      // mais recentes primeiro
+      addNote: (note) =>
+        set((state) => {
+          const createdAt = Date.now()
+          const id = `${createdAt}-${Math.random().toString(36).slice(2, 8)}`
+          return { notes: [{ ...note, id, createdAt }, ...state.notes] }
+        }),
+
+      updateNote: (id, text) =>
+        set((state) => ({ notes: state.notes.map(n => (n.id === id ? { ...n, text } : n)) })),
+
+      removeNote: (id) =>
+        set((state) => ({ notes: state.notes.filter(n => n.id !== id) })),
+
+      setVoiceGender: (gender) => set({ voiceGender: gender }),
       setMusicTrack: (id) => set({ musicTrack: id }),
       setMusicVolume: (v) => set({ musicVolume: v }),
 
@@ -87,15 +143,16 @@ export const useReaderStore = create<ReaderStore>()(
           }
         }),
 
-      toggleMarkedVerse: (bookId, chapter, verse) =>
+      setMarkedVerses: (bookId, chapter, verses, color) =>
         set((state) => {
-          const key = `${bookId}/${chapter}/${verse}`
-          const exists = state.markedVerses.includes(key)
-          return {
-            markedVerses: exists
-              ? state.markedVerses.filter(v => v !== key)
-              : [...state.markedVerses, key],
+          const keys = verses.map(v => `${bookId}/${chapter}/${v}`)
+          const others = state.markedVerses.filter(k => !keys.includes(k))
+          const markColors = { ...state.markColors }
+          for (const key of keys) {
+            if (color) markColors[key] = color
+            else delete markColors[key]
           }
+          return { markedVerses: color ? [...others, ...keys] : others, markColors }
         }),
 
       toggleTheme: () =>

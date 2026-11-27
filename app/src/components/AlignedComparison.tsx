@@ -1,6 +1,7 @@
 import { useBibleData } from '../hooks/useBibleData'
 import { useReaderStore } from '../store/useReaderStore'
 import { VERSIONS } from '../data/versions'
+import { DEFAULT_MARK_COLOR, textColorFor } from '../data/markColors'
 import type { ChapterData } from '../types/bible'
 import type { BgTheme } from './Sidebar'
 
@@ -27,6 +28,7 @@ export default function AlignedComparison({
   const { data, loading } = useBibleData(compareVersionId, bookId)
   const fontSize = useReaderStore(s => s.fontSize)
   const markedVerses = useReaderStore(s => s.markedVerses)
+  const markColors = useReaderStore(s => s.markColors)
 
   const compareVersionMeta = VERSIONS.find(v => v.id === compareVersionId)
   const compareChapter: ChapterData = data?.chapters[String(chapterNum)] ?? {}
@@ -85,9 +87,13 @@ export default function AlignedComparison({
               ? 'verse-highlight'
               : isSpeaking
                 ? 'bg-amber-500/25'
-                : isMarked
-                  ? 'bg-amber-400/20'
-                  : ''
+                : ''
+
+            const markColor = isMarked && !isHighlighted && !isSpeaking
+              ? markColors[`${bookId}/${chapterNum}/${num}`] ?? DEFAULT_MARK_COLOR
+              : undefined
+            const textColor = markColor ? textColorFor(markColor) : undefined
+            const cellStyle = { fontSize, backgroundColor: markColor, color: textColor }
 
             const cellBase = `px-3 py-2 leading-relaxed font-serif ${bodyText} ${rowHighlight}`
 
@@ -96,17 +102,17 @@ export default function AlignedComparison({
                 <div
                   className={`${cellBase} border-r ${colDivider}`}
                   dir={rtl ? 'rtl' : 'ltr'}
-                  style={{ fontSize }}
+                  style={cellStyle}
                 >
-                  <sup className="text-amber-500 font-sans text-xs font-bold select-none me-2">{num}</sup>
+                  <sup style={{ color: textColor }} className="text-amber-500 font-sans text-xs font-bold select-none me-2">{num}</sup>
                   {mainText}
                 </div>
                 <div
                   className={cellBase}
                   dir={rtl ? 'rtl' : 'ltr'}
-                  style={{ fontSize }}
+                  style={cellStyle}
                 >
-                  <sup className="text-amber-500 font-sans text-xs font-bold select-none me-2">{num}</sup>
+                  <sup style={{ color: textColor }} className="text-amber-500 font-sans text-xs font-bold select-none me-2">{num}</sup>
                   {compareText}
                 </div>
               </div>

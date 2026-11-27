@@ -20,3 +20,6 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Cache do TypeScript
+*.tsbuildinfo

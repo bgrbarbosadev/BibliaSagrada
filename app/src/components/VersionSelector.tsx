@@ -38,13 +38,13 @@ export default function VersionSelector({ currentVersion, bookId, isDark = false
   const selectBg = SELECT_BG[bgTheme] || ''
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 min-w-0 max-w-full">
       <select
         value={currentVersion}
         onChange={handleChange}
         title={label}
         style={selectBg ? { backgroundColor: selectBg } : undefined}
-        className={`text-sm border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer ${selectCls}`}
+        className={`text-sm border rounded-lg px-2 py-1.5 min-w-0 max-w-full focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer ${selectCls}`}
       >
         {compatibleVersions.map((v) => (
           <option key={v.id} value={v.id} style={selectBg ? { backgroundColor: selectBg } : undefined}>

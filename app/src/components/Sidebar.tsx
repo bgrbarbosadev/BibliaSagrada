@@ -1,5 +1,6 @@
 import type React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import NotesList from './NotesList'
 import { useReaderStore, type BgThemeId, type ReadingPlanId, type MusicTrackId } from '../store/useReaderStore'
 
 const DRAWER_BG: Partial<Record<BgThemeId, string>> = {
@@ -149,34 +150,35 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Overlay mobile */}
+      {/* Fundo escurecido: fecha o menu */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 bg-black/50"
           onClick={onClose}
         />
       )}
 
     <aside
       style={drawerBgStyle}
+      aria-label="Menu"
       className={`
         fixed top-0 right-0 h-full z-50
-        md:relative md:top-auto md:right-auto md:h-auto md:z-auto
-        w-[280px] md:w-96
-        flex-shrink-0 border-l flex flex-col gap-5 overflow-y-auto
-        transition-transform duration-300 md:transition-none
-        ${isOpen ? 'translate-x-0' : 'translate-x-full md:translate-x-0'}
+        w-[280px] md:w-96 max-w-full
+        border-l flex flex-col gap-5 overflow-y-auto shadow-2xl
+        transition-[transform,visibility] duration-300
+        ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'}
         ${isDark
-          ? 'border-white/10 bg-stone-950 md:bg-black/10'
-          : `border-stone-200 dark:border-stone-700 ${!drawerBgStyle ? 'bg-white dark:bg-stone-900 md:bg-transparent' : ''}`
+          ? 'border-white/10 bg-stone-950'
+          : `border-stone-200 dark:border-stone-700 ${!drawerBgStyle ? 'bg-white dark:bg-stone-900' : ''}`
         }
       `}
     >
-      {/* Cabeçalho do drawer (mobile) */}
-      <div className={`flex items-center justify-between px-4 pt-5 pb-0 md:hidden`}>
+      {/* Cabeçalho do menu */}
+      <div className="flex items-center justify-between px-4 pt-5 pb-0">
         <span className={`text-sm font-semibold ${isDark ? 'text-white/80' : 'text-stone-700'}`}>Configurações</span>
         <button
           onClick={onClose}
+          aria-label="Fechar menu"
           className={`p-1.5 rounded-lg transition-colors ${
             isDark ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-stone-400 hover:text-stone-700 hover:bg-stone-100'
           }`}
@@ -187,7 +189,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </button>
       </div>
 
-      <div className="px-4 py-4 md:py-6 flex flex-col gap-5 flex-1 overflow-y-auto">
+      <div className="px-4 py-4 flex flex-col gap-5 flex-1 overflow-y-auto [&>*]:shrink-0">
 
       {/* Linha 1: Tema de fundo — largura total */}
       <section>
@@ -293,6 +295,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </section>
 
       </div>
+
+      <div className={`border-t ${isDark ? 'border-white/10' : 'border-stone-200 dark:border-stone-700'}`} />
+
+      <NotesList theme={active} labelClass={labelClass()} onOpen={onClose} />
 
       </div>{/* fim inner scroll */}
     </aside>

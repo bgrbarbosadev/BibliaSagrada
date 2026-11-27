@@ -56,7 +56,7 @@ export default function BookSelector({ currentBook, currentVersion, currentChapt
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`flex items-center gap-1 font-semibold transition-colors text-base ${triggerText}`}
+        className={`flex items-center gap-1 font-semibold transition-colors text-sm sm:text-base ${triggerText}`}
       >
         {currentBook.name}
         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

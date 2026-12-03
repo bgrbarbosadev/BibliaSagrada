@@ -14,7 +14,6 @@ interface Props {
 
 export default function BookSelector({ currentBook, currentVersion, currentChapter, isDark = false }: Props) {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<'OT' | 'NT'>(currentBook.testament)
   const navigate = useNavigate()
   const bgTheme = useReaderStore(s => s.bgTheme)
   const theme = BG_THEMES.find(t => t.id === bgTheme)!
@@ -35,6 +34,7 @@ export default function BookSelector({ currentBook, currentVersion, currentChapt
     parchment: '#f5e6c8',
     forest:    '#1a2e1a',
     night:     '#13112b',
+    black:     '#0a0a0a',
   }
   const modalBg = MODAL_BG[bgTheme] || ''
   const modalStyle = modalBg ? { backgroundColor: modalBg } : undefined
@@ -43,9 +43,6 @@ export default function BookSelector({ currentBook, currentVersion, currentChapt
   const borderCls  = theme.border  || 'border-stone-200'
   const subCls     = theme.subheading || 'text-stone-400'
   const bodyCls    = theme.body    || 'text-stone-700'
-
-  const tabActiveCls   = 'text-amber-500 border-b-2 border-amber-500'
-  const tabInactiveCls = `${subCls} hover:opacity-80`
 
   const bookActiveCls   = 'bg-amber-500/20 text-amber-500 font-medium'
   const bookInactiveCls = `${bodyCls} ${theme.isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`
@@ -68,7 +65,7 @@ export default function BookSelector({ currentBook, currentVersion, currentChapt
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-16 px-4">
           <div className="absolute inset-0" onClick={() => setOpen(false)} />
           <div
-            className={`relative rounded-2xl shadow-2xl w-full max-w-lg max-h-[70vh] flex flex-col overflow-hidden border ${borderCls} ${!modalBg ? 'bg-white dark:bg-stone-900' : ''}`}
+            className={`relative rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden border ${borderCls} ${!modalBg ? 'bg-white dark:bg-stone-900' : ''}`}
             style={modalStyle}
           >
             {/* Cabeçalho */}
@@ -81,33 +78,36 @@ export default function BookSelector({ currentBook, currentVersion, currentChapt
               </button>
             </div>
 
-            {/* Abas */}
-            <div className={`flex border-b ${borderCls}`}>
-              {(['OT', 'NT'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
-                    tab === t ? tabActiveCls : tabInactiveCls
-                  }`}
-                >
-                  {t === 'OT' ? 'Antigo Testamento' : 'Novo Testamento'}
-                </button>
-              ))}
-            </div>
-
-            {/* Lista de livros */}
-            <div className="overflow-y-auto p-3 grid grid-cols-2 gap-1">
-              {(tab === 'OT' ? OT_BOOKS : NT_BOOKS).map((book) => (
-                <button
-                  key={book.id}
-                  onClick={() => selectBook(book)}
-                  className={`text-start px-3 py-2 rounded-lg text-sm transition-colors ${
-                    book.id === currentBook.id ? bookActiveCls : bookInactiveCls
-                  }`}
-                >
-                  {book.name}
-                </button>
+            {/* Os dois testamentos lado a lado, cada um na ordem da Bíblia */}
+            <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 content-start">
+              {[
+                { title: 'Antigo Testamento', books: OT_BOOKS },
+                { title: 'Novo Testamento', books: NT_BOOKS },
+              ].map((testament, i) => (
+                <section key={testament.title} aria-label={testament.title} className={`flex flex-col ${i ? `border-l ${borderCls}` : ''}`}>
+                  <h3
+                    style={modalStyle}
+                    className={`sticky top-0 z-10 px-3 py-2.5 border-b text-center text-xs sm:text-sm font-semibold text-amber-500 ${borderCls} ${!modalBg ? 'bg-white dark:bg-stone-900' : ''}`}
+                  >
+                    {testament.title}
+                  </h3>
+                  <div className="p-2 flex flex-col gap-1">
+                    {testament.books.map((book) => (
+                      <button
+                        key={book.id}
+                        onClick={() => selectBook(book)}
+                        aria-current={book.id === currentBook.id || undefined}
+                        // a lista já abre mostrando o livro em leitura
+                        ref={book.id === currentBook.id ? el => el?.scrollIntoView({ block: 'center' }) : undefined}
+                        className={`shrink-0 text-start px-3 py-2 rounded-lg text-sm transition-colors ${
+                          book.id === currentBook.id ? bookActiveCls : bookInactiveCls
+                        }`}
+                      >
+                        {book.name}
+                      </button>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           </div>

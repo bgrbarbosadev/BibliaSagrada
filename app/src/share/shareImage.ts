@@ -14,6 +14,7 @@ function palette(themeId: BgThemeId, dark: boolean) {
     case 'parchment': return { stops: ['#f9f0d8', '#eedcaa'], text: '#000000', accent: '#92400e' }
     case 'forest':    return { stops: ['#162216', '#1f3a1f', '#2d4a2d'], text: '#ffffff', accent: '#fbbf24' }
     case 'night':     return { stops: ['#0f0c29', '#302b63', '#1a1830'], text: '#eef2ff', accent: '#fbbf24' }
+    case 'black':     return { stops: ['#000000', '#000000'], text: '#e5e5e5', accent: '#fbbf24' }
     default:
       return dark
         ? { stops: ['#1c1917', '#1c1917'], text: '#f5f5f4', accent: '#fbbf24' }

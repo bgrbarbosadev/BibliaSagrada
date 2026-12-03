@@ -10,7 +10,7 @@ export const MIN_FONT_SIZE = 12
 export const MAX_FONT_SIZE = 40
 const FONT_STEP = 2
 
-export type BgThemeId = 'default' | 'parchment' | 'forest' | 'night'
+export type BgThemeId = 'default' | 'parchment' | 'forest' | 'night' | 'black'
 export type ReadingPlanId = 'free' | 'gospels' | 'psalms' | 'new-testament' | 'full-bible'
 export type MusicTrackId = 'fundo1' | 'fundo2' | 'fundo3' | 'fundo4'
 
@@ -25,7 +25,15 @@ export interface Note {
   createdAt: number
 }
 
+export interface Location {
+  version: string
+  bookId: string
+  chapter: number
+}
+
 interface ReaderStore {
+  lastLocation: Location | null // onde a leitura parou, para reabrir ali
+  setLastLocation: (location: Location) => void
   theme: Theme
   isCompareMode: boolean
   compareVersions: string[]
@@ -76,6 +84,7 @@ const SCROLLBAR_VARS: Record<BgThemeId, { track: string; thumb: string }> = {
   parchment: { track: '#f5e6c8', thumb: '#c8a870' },
   forest:    { track: '#162216', thumb: '#2d5a2d' },
   night:     { track: '#0f0c29', thumb: '#4c4880' },
+  black:     { track: '#000000', thumb: '#404040' },
 }
 
 function applyBgTheme(id: BgThemeId) {
@@ -100,6 +109,8 @@ export const useReaderStore = create<ReaderStore>()(
 
       readPages: [],
       markedVerses: [],
+      lastLocation: null,
+      setLastLocation: (lastLocation) => set({ lastLocation }),
       markColors: {},
       highlights: [],
       penColor: DEFAULT_MARK_COLOR,

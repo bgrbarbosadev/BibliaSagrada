@@ -102,6 +102,13 @@ export default function ReaderPage() {
   const bookMeta = getBook(bookId)
   const versionMeta = VERSIONS.find(v => v.id === version)
 
+  // memoriza livro, capítulo e versão para a próxima abertura
+  const setLastLocation = useReaderStore(s => s.setLastLocation)
+  useEffect(() => {
+    if (!bookMeta || getValidVersion(version, bookId) !== version || getValidChapter(chapter, bookId) !== chapter) return
+    setLastLocation({ version, bookId, chapter })
+  }, [version, bookId, chapter, bookMeta, setLastLocation])
+
   useEffect(() => {
     if (!bookMeta) {
       navigate('/ler/ARC/GEN/1', { replace: true })

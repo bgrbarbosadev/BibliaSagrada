@@ -7,6 +7,7 @@ const DRAWER_BG: Partial<Record<BgThemeId, string>> = {
   parchment: '#f5e6c8',
   forest:    '#1a2e1a',
   night:     '#13112b',
+  black:     '#0a0a0a',
 }
 
 export interface BgTheme {
@@ -80,6 +81,20 @@ export const BG_THEMES: BgTheme[] = [
     body:       'text-indigo-50',
     border:     'border-indigo-700/40',
     navBtn:     'text-indigo-300/80 hover:text-indigo-200',
+  },
+  {
+    id: 'black',
+    label: 'Preto',
+    swatchBg: 'linear-gradient(135deg,#000000 0%,#000000 100%)',
+    labelColor: '#e5e5e5',
+    pageStyle: { background: '#000000' },
+    isDark: true,
+    headerBg:   'bg-black border-neutral-800',
+    heading:    'text-neutral-100',
+    subheading: 'text-neutral-400',
+    body:       'text-neutral-200',
+    border:     'border-neutral-800',
+    navBtn:     'text-neutral-400 hover:text-white',
   },
 ]
 
@@ -196,7 +211,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <h2 className={`text-xs font-semibold uppercase tracking-wider mb-3 ${labelClass()}`}>
           Tema de fundo
         </h2>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {BG_THEMES.map((t) => (
             <button
               key={t.id}

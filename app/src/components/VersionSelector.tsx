@@ -8,6 +8,7 @@ const SELECT_BG: Record<string, string> = {
   parchment: '#f9f0d8',
   forest:    '#1f3a1f',
   night:     '#1a1830',
+  black:     '#141414',
 }
 
 interface Props {
